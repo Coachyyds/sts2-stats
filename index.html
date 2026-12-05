@@ -150,10 +150,11 @@ td.few{color:var(--ink2);background:var(--soft)!important}
 <h2 id="sP">伤害：每张牌打得怎么样（Skada）</h2>
 <p class="note">每张牌<b>打出几次</b>、打了多少<b>伤害</b>、加了多少<b>格挡</b>（升级版和原版合在一起算）。中毒、灾厄这类伤害记在“效果”上，不记在牌上；遗物、药水等打的伤害记在“其他”，亡灵契约师的奥斯提单独一行。
 <b>用过的局</b> = 有这张牌数据的局里，至少打出过一次的占多少；<b>每局打几次</b> = 打出次数 ÷ 所有有数据的局。<b>占伤害 / 占格挡</b> = 这张牌占这些局全部伤害 / 格挡的多少。
-受最上面“进阶 / 版本 / 人数”筛选影响。</p>
+受最上面“进阶 / 版本 / 人数”筛选影响。输的局一般打得少、层数低，分输赢看时“每局打几次”会偏低，比“每次伤害”“占伤害”更公平。</p>
 <div class="filters" style="position:static;border:none;padding:4px 0">
   <label>玩家 <select id="pPlayer"><option value="all">全部</option></select></label>
   <label>职业 <select id="pChar"><option value="all">全部</option></select></label>
+  <label>输赢 <select id="pWin"><option value="all">全部</option><option value="1">只看赢的局</option><option value="0">只看输的局</option></select></label>
   <label>打出 ≥ <select id="pMin"><option>1</option><option selected>5</option><option>10</option><option>20</option></select> 次才显示</label>
   <label>搜卡名 <input id="pSearch" size="8"></label>
 </div>
@@ -472,12 +473,12 @@ function renderActs(sk){
 // 诅咒牌对胜率: 拿诅咒的人本来就是活得久的人 (事件多), 直接比胜率会偏高。
 // 所以拿 "同样活到这一格的人" 当基准: 第 F 格拿到的诅咒, 和所有走到第 F 格的人次的胜率比。
 function renderPlays(){
-  const p=$("pPlayer").value, ch=$("pChar").value, minN=+$("pMin").value, q=$("pSearch").value.trim();
-  const rs=byMode(base()).filter(r=>(p==="all"||r.name===p)&&(ch==="all"||r.character===ch)&&PLAYS.runs[r.run_id+"|"+r.steam_id]);
+  const p=$("pPlayer").value, ch=$("pChar").value, minN=+$("pMin").value, q=$("pSearch").value.trim(), wv=$("pWin").value;
+  const rs=byMode(base()).filter(r=>(p==="all"||r.name===p)&&(ch==="all"||r.character===ch)&&(wv==="all"||r.win===wv)&&PLAYS.runs[r.run_id+"|"+r.steam_id]);
   const n=rs.length, st=PLAYS.names.map(()=>({plays:0,dmg:0,block:0,runs:0}));
   let totD=0,totB=0;
   rs.forEach(r=>PLAYS.runs[r.run_id+"|"+r.steam_id].forEach(([i,pl,d,b])=>{const s=st[i];s.plays+=pl;s.dmg+=d;s.block+=b;if(pl)s.runs++;totD+=d;totB+=b;}));
-  $("pInfo").innerHTML=n?`${p==="all"?"所有人":p}${ch==="all"?"":"（"+ch+"）"}：${n} 局有每张牌的数据。点表头可以排序。`:"没有符合筛选的局。";
+  $("pInfo").innerHTML=n?`${p==="all"?"所有人":p}${ch==="all"?"":"（"+ch+"）"}${wv==="all"?"":wv==="1"?"，只看赢的局":"，只看输的局"}：${n} 局有每张牌的数据。点表头可以排序。`:"没有符合筛选的局。";
   const bar=x=>`<span class="bar" style="width:${Math.round(x*160)}px"></span>`;
   const rows=st.map((s,i)=>({s,name:PLAYS.names[i]}))
     .filter(({s,name})=>(s.plays>=minN||(!s.plays&&s.dmg+s.block>0))&&(!q||name.includes(q)))
@@ -542,7 +543,7 @@ fillSelect("cPlayer",[...group(ROWS.filter(r=>+r.n_players>=2),r=>r.name)].sort(
 fillSelect("pPlayer",[...group(ROWS.filter(r=>PLAYS.runs[r.run_id+"|"+r.steam_id]),r=>r.name)].sort((a,b)=>b[1].length-a[1].length).map(x=>x[0]));
 fillSelect("pChar",CHARS.filter(c=>ROWS.some(r=>r.character===c&&PLAYS.runs[r.run_id+"|"+r.steam_id])));
 if(ME&&[...$("pPlayer").options||[]].some(o=>o.value===ME)) $("pPlayer").value=ME;   // 默认看自己
-["pPlayer","pChar","pMin"].forEach(id=>$(id).onchange=renderPlays); $("pSearch").oninput=renderPlays;
+["pPlayer","pChar","pMin","pWin"].forEach(id=>$(id).onchange=renderPlays); $("pSearch").oninput=renderPlays;
 ["cChar","cPlayer","cMin","cPick","cAct"].forEach(id=>$(id).onchange=renderCards); $("cSearch").oninput=renderCards;
 ["asc","ver","verUp","mode","player","char","minTogether","minCell","skGroup","skMore","aGroup","curseAt"].forEach(id=>$(id).onchange=render);
 // 两个伤害表的“≥ N 局伤害数据”是同一个设置, 改一个另一个跟着变
