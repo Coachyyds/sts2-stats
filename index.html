@@ -135,7 +135,8 @@ td.few{color:var(--ink2);background:var(--soft)!important}
 <h2 id="s5">伤害：每个人输出（Skada）</h2>
 <div id="skWarn"></div>
 <p class="note"><b>真实伤害</b> = 个人伤害 − 靠别人加成多打的 + 帮别人多打的（和 Skada 面板的“真实伤害”同一算法）。
-<b>输出分</b>：有真实伤害的局 = (½ × 真实伤害占比 + ½ × 个人伤害占比) × 人数；没有真实伤害的局 = 个人伤害占比 × 人数。1.00 = 正好平均，能跨双排/三排/四排比较。“每局”是整局加起来的平均，“每场”是每场战斗的平均。<b>减益</b>只算虚弱、易伤、减力量这类，中毒和灾厄是伤害手段，不算。</p>
+<b>输出分</b>：有真实伤害的局 = (½ × 真实伤害占比 + ½ × 个人伤害占比) × 人数；没有真实伤害的局 = 个人伤害占比 × 人数。1.00 = 正好平均，能跨双排/三排/四排比较。“每局”是整局加起来的平均，“每场”是每场战斗的平均。<b>减益</b>只算虚弱、易伤、减力量这类，中毒和灾厄是伤害手段，不算。
+<b>助攻伤害</b> = 你给的易伤等让队友多打的伤害；<b>助攻格挡</b> = 你给队友加的格挡；<b>伤害减免</b> = 你给的虚弱等让敌人少打的伤害；<b>出牌数</b> = 每场打出几张牌。</p>
 <p class="note"><b>只用真实记录的数据，不估算。</b>2026 年 6–8 月的局来自 Skada 旧版自动存的记录；旧版没记“靠别人加成多打了多少”，所以<b>三排以上的旧局没有真实伤害</b>（双排能精确算出来），这些局只用个人伤害。旧版也没有助攻格挡。某一项没记录的局，不参与这一项的平均。
 “局数”一栏括号里是“有真实伤害的局数”。</p>
 <p class="note">按人数分成几张表，每张按输出分从高到低排。受最上面“进阶 / 版本 / 人数 / 玩家 / 职业”筛选影响；不受“只看一起打过 ≥ N 局的人”影响（那是给胜率表的），用这里自己的“只看有 ≥ N 局伤害数据的人”，现在数据少默认 1，以后多了可以调到 5 或 10。</p>
@@ -201,7 +202,7 @@ function skAgg(rs){
     dmgRun:perRun("dmg_dealt"), trueRun:perRun("true_dmg"), blockRun:perRun("block_total"),
     trueShare:perRun("true_share"), share:perRun("dmg_share"),
     trueF:perFight("true_dmg"), dmgF:perFight("dmg_dealt"), blockF:perFight("block_total"), takenF:perFight("dmg_taken"),
-    debF:perFight("debuffs_applied"), asdF:perFight("assist_dmg"), asbF:perFight("assist_block"), prevF:perFight("dmg_prevented"),
+    debF:perFight("debuffs_applied"), asdF:perFight("assist_dmg"), asbF:perFight("assist_block"), prevF:perFight("dmg_prevented"), cardsF:perFight("cards_played"), nAsb:W("assist_block").length,
     eff:sum("dmg_dealt")/sum("energy_spent"), wasteF:perFight("energy_wasted"), maxHit:Math.max(...s.map(r=>+r.sk_max_hit||0)),
     dpt:sum("true_dmg",tr)/tr.reduce((a,r)=>a+ +r.sk_turns,0)};
 }
@@ -378,11 +379,11 @@ function render(){
     const groups=[...group(part,gk)].map(([k,s])=>({k,a:skAgg(s),w:agg(s)})).sort((x,y)=>y.a.score-x.a.score);
     const anyTrue=groups.some(x=>x.a.nTrue);
     const cols=[...head,"局数","胜率","输出分",`个人伤害占比（平均 ${pct(1/ +n)}）`,...(anyTrue?["真实伤害占比"]:[]),"每局个人伤害","每局格挡",
-      ...(more?["每局真实伤害","每场个人伤害","每场格挡","每场承受","每场减益","每场助攻伤害","每场伤害减免","伤害/能量","每场浪费能量","最高一击"]:[])];
+      ...(more?["每局真实伤害","每场个人伤害","每场格挡","每场承受","每场减益","每场助攻伤害","每场助攻格挡","每场伤害减免","每场出牌数","伤害/能量","每场浪费能量","最高一击"]:[])];
     const rows=groups.map(({k,a,w})=>[...k.split("|").map(x=>`<b>${x}</b>`),V(a.n,a.n),V(w.wr,pct(w.wr)),
       V(a.score,`<span class="bar" style="width:${Math.round(Math.min(a.score,2)*40)}px"></span><b>${num(a.score,2)}</b>`),
       V(a.share,pct(a.share)),...(anyTrue?[V(a.nTrue?a.trueShare:-1,a.nTrue?`${pct(a.trueShare)}`:"–")]:[]),V(a.dmgRun,num(a.dmgRun,0)),V(a.blockRun,num(a.blockRun,0)),
-      ...(more?[V(a.nTrue?a.trueRun:-1,a.nTrue?num(a.trueRun,0):"–"),V(a.dmgF,num(a.dmgF,0)),V(a.blockF,num(a.blockF,0)),V(a.takenF,num(a.takenF,1)),V(a.debF,num(a.debF,1)),V(a.asdF,num(a.asdF,0)),V(a.prevF,num(a.prevF,0)),V(a.eff,num(a.eff,1)),V(a.wasteF,num(a.wasteF,1)),V(a.maxHit,a.maxHit)]:[])]);
+      ...(more?[V(a.nTrue?a.trueRun:-1,a.nTrue?num(a.trueRun,0):"–"),V(a.dmgF,num(a.dmgF,0)),V(a.blockF,num(a.blockF,0)),V(a.takenF,num(a.takenF,1)),V(a.debF,num(a.debF,1)),V(a.asdF,num(a.asdF,0)),V(a.nAsb?a.asbF:-1,a.nAsb?num(a.asbF,0):"–"),V(a.prevF,num(a.prevF,0)),V(a.cardsF,num(a.cardsF,1)),V(a.eff,num(a.eff,1)),V(a.wasteF,num(a.wasteF,1)),V(a.maxHit,a.maxHit)]:[])]);
     const id="sk"+n; skHTML+=`<h3>${MODE_CN[n]}（${new Set(part.map(r=>r.run_id)).size} 局）</h3><div class="wrap"><table id="${id}"></table></div>`;
     skTables.push([id,cols,rows]);
   });
