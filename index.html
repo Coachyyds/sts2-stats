@@ -27,7 +27,7 @@ nav a:hover{background:var(--red);color:#fff}
 .tiles{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .tile{background:linear-gradient(160deg,#fffaf1,#f5ecdc);border:1px solid #eadfcb;border-radius:12px;padding:12px 18px;min-width:140px}
 .tile .v{font-size:28px;font-weight:700;color:var(--red)} .tile .l{font-size:12.5px;color:var(--ink2)}
-.wrap{overflow-x:auto;border-radius:10px}
+.wrap{overflow:auto;max-height:1040px;border-radius:10px;border:1px solid var(--line)}  /* 长表最多显示约 30 行, 里面上下滚, 横向滚动条就在表下面 */
 table{border-collapse:separate;border-spacing:0;font-size:13.5px;margin-top:4px}
 th,td{padding:7px 11px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{font-weight:600;color:#4a4339;cursor:pointer;user-select:none;background:var(--soft);position:sticky;top:0}
@@ -36,6 +36,9 @@ th:hover{color:var(--ink)}
 tbody tr:hover td:not(.cell),table tr:hover td:not(.cell){background:#fcf6ea}
 .sa{color:#c5bcae;font-weight:400}.sa.on{color:var(--blue);font-weight:700}th:hover .sa{color:var(--blue)}
 td:first-child,th:first-child{text-align:left}
+.wrap td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.wrap th:first-child{position:sticky;left:0;z-index:3}
+th{z-index:2}
 td.cell{text-align:center;min-width:84px;border:2px solid var(--card);border-radius:6px}
 td.few{color:var(--ink2);background:var(--soft)!important}
 .small{font-size:12px;opacity:.85}
