@@ -136,7 +136,7 @@ td.few{color:var(--ink2);background:var(--soft)!important}
 <b>输出分</b>：有真实伤害的局 = (½ × 真实伤害占比 + ½ × 个人伤害占比) × 人数；没有真实伤害的局 = 个人伤害占比 × 人数。1.00 = 正好平均，能跨双排/三排/四排比较。“每局”是整局加起来的平均，“每场”是每场战斗的平均。<b>减益</b>只算虚弱、易伤、减力量这类，中毒和灾厄是伤害手段，不算。</p>
 <p class="note"><b>只用真实记录的数据，不估算。</b>2026 年 6–8 月的局来自 Skada 旧版自动存的记录；旧版没记“靠别人加成多打了多少”，所以<b>三排以上的旧局没有真实伤害</b>（双排能精确算出来），这些局只用个人伤害。旧版也没有助攻格挡。某一项没记录的局，不参与这一项的平均。
 “局数”一栏括号里是“有真实伤害的局数”。</p>
-<p class="note">按人数分成几张表，每张按输出分从高到低排。也受最上面“玩家 / 职业 / 人数”筛选影响。</p>
+<p class="note">按人数分成几张表，每张按输出分从高到低排。受最上面“进阶 / 版本 / 人数 / 玩家 / 职业”筛选影响；不受“只看一起打过 ≥ N 局的人”影响，偶尔一起打的人也会列出来（局数少，参考就行）。</p>
 <div class="filters" style="position:static;border:none;padding:4px 0">
   <label>分组 <select id="skGroup"><option value="p">按人</option><option value="pc">按人 + 职业</option><option value="c">按职业</option></select></label>
   <label><input type="checkbox" id="skMore"> 显示更多列（每场伤害、减益、助攻、能量…）</label>
@@ -145,7 +145,7 @@ td.few{color:var(--ink2);background:var(--soft)!important}
 
 <h2 id="sA">伤害：每一层（一层 / 二层 / 三层）</h2>
 <p class="note">把每场战斗按第几幕分开算。<b>占比</b> = 这一层所有战斗里，你的伤害占全队多少（“个人 / 真实”，没有真实伤害的旧局只算个人）；<b>每场伤害</b> = 这一层平均每场打了多少（越往后的层怪血越厚，只能同一列比）。
-按人数分表，占比只在同人数里比（双排平均 50%，三排 33%，四排 25%）。受最上面所有筛选影响。</p>
+按人数分表，占比只在同人数里比（双排平均 50%，三排 33%，四排 25%）。不受“只看一起打过 ≥ N 局的人”影响，其他筛选都有效。</p>
 <div class="filters" style="position:static;border:none;padding:4px 0">
   <label>分组 <select id="aGroup"><option value="p">按人</option><option value="pc">按人 + 职业</option><option value="c">按职业</option></select></label>
 </div>
@@ -358,7 +358,8 @@ function render(){
   heat("heatDmg",rs,a=>color(1-(a.dpf-lo)/((hi-lo)||1)),a=>num(a.dpf,2),minC);
 
   // 每个人输出
-  const sk=rs.filter(r=>r.has_skada==="1"), skRunN=new Set(sk.map(r=>r.run_id)).size;
+  // 伤害表人本来就少, 不用“只看一起打过 ≥ N 局的人”过滤, 偶尔一起打的人也显示
+  const sk=byWho(byMode(all)).filter(r=>r.has_skada==="1"), skRunN=new Set(sk.map(r=>r.run_id)).size;
   $("skWarn").innerHTML=skRunN<20?`<div class="warn">现在只有 <b>${skRunN}</b> 局有 Skada 数据。Skada 每开新局就清空上一局，以前的局没有被备份，补不回来；从现在起用 start_sts2.bat 开游戏，每局都会记下来。<b>少于 20 局时下面的数字只看个大概。</b></div>`:"";
   // 按人数各一张表, 每张按输出分从高到低
   const g=$("skGroup").value, more=$("skMore").checked;
