@@ -487,7 +487,7 @@ function heat(id, rs, bgFn, label, minC){
     const s=rs.filter(r=>r.name===p&&r.character===c);
     if(!s.length){h+=`<td class="cell few">–</td>`;return}
     const a=agg(s),k=skAgg(s),few=a.g<minC,bg=few?"":bgFn(a),dark=!few&&RAMP.indexOf(bg)>=6;
-    h+=`<td class="cell ${few?"few":""}" style="background:${bg};color:${dark?"#fff":"var(--ink)"}" data-tip="${p}｜${c}<br>${a.g} 局，赢 ${a.w}，胜率 ${pct(a.wr)}<br>平均 ${num(a.floors)} 层，每层掉血 ${num(a.dpf,2)}${k.n?`<br>Skada ${k.n} 局，个人伤害占比 ${pct(k.share)}，输出分 ${num(k.score,2)}`:""}">${label(a)}<div class="small">${a.g} 局</div></td>`;
+    h+=`<td class="cell ${few?"few":""}" style="background:${bg};color:${dark?"#fff":"var(--ink)"}" data-tip="${p}｜${c}<br>${a.g} 局，赢 ${a.w}，胜率 ${pct(a.wr)}<br>平均 ${num(a.floors)} 层，每层掉血 ${num(a.dpf,2)}${k.n?`<br>Skada ${k.n} 局，输出分 ${num(k.score,2)}`:""}">${label(a)}<div class="small">${a.g} 局</div></td>`;
   });h+="</tr>"});
   $(id).innerHTML=h; tips($(id));
 }
