@@ -64,7 +64,7 @@ td.few{color:var(--ink2);background:var(--soft)!important}
   <label>格子 ≥ <select id="minCell"><option>1</option><option>3</option><option selected>5</option><option>10</option></select> 局才上色</label>
   <span class="note" id="count" style="margin:0"></span>
 </div>
-<nav><a href="#sM">队友胜率矩阵</a><a href="#sW">每个人胜率</a><a href="#s1">总览</a><a href="#s2">我和谁一起排</a><a href="#s3">阵容组合</a><a href="#s4">谁会玩哪个职业</a><a href="#sC">卡牌选取率</a><a href="#sK">诅咒牌</a><a href="#sR">遗物</a><a href="#sN">先古之民遗物</a><a href="#sE">问号事件</a><a href="#s0">伤害：个人查询</a><a href="#s5">伤害：每个人输出</a><a href="#sP">伤害：每张牌</a><a href="#sA">伤害：每一层</a><a href="#sF">安东尼尽孝排行榜</a><a href="#s6">最近对局</a></nav>
+<nav><a href="#sM">队友胜率矩阵</a><a href="#sW">每个人胜率</a><a href="#s1">总览</a><a href="#s2">我和谁一起排</a><a href="#s3">阵容组合</a><a href="#s4">谁会玩哪个职业</a><a href="#sC">卡牌选取率</a><a href="#sK">诅咒牌</a><a href="#sR">遗物</a><a href="#sN">先古之民遗物</a><a href="#sE">问号事件</a><a href="#s0">伤害：个人查询</a><a href="#s5">伤害：每个人输出</a><a href="#sP">伤害：每张牌</a><a href="#sA">伤害：每一层</a><a href="#sF">尽孝排行榜（安东尼）</a><a href="#s6">最近对局</a></nav>
 
 <section class="card"><h2 id="sM">队友胜率矩阵</h2>
 <p class="note">行和列都是玩家，交叉格 = <b>这两个人同队</b>的所有局的胜率（格子里小字是局数）。对角线（自己和自己）= 这个人自己的总胜率。
@@ -249,12 +249,11 @@ td.few{color:var(--ink2);background:var(--soft)!important}
 <div id="actTables"></div>
 
 </section>
-<section class="card"><h2 id="sF">安东尼尽孝排行榜（趣味）</h2>
+<section class="card"><h2 id="sF">尽孝排行榜（安东尼）</h2>
 <p class="note">打完一局（赢或输）身上还剩多少金币、还剩几瓶药水没喝。受最上面“进阶”“版本”“人数”“只看一起打过 ≥ N 局的人”筛选影响；平均榜只排有 ≥ <select id="fMin"><option>5</option><option selected>10</option><option>30</option></select> 局的人。</p>
 <div class="grid2"><div><h3>剩钱最多（平均）</h3><div class="wrap"><table id="fGoldAvg"></table></div></div>
 <div><h3>剩钱最多（单局）</h3><div class="wrap"><table id="fGoldMax"></table></div></div>
-<div><h3>剩药最多（平均）</h3><div class="wrap"><table id="fPotAvg"></table></div></div>
-<div><h3>剩药最多（单局）</h3><div class="wrap"><table id="fPotMax"></table></div></div></div>
+<div><h3>剩药最多（平均）</h3><div class="wrap"><table id="fPotAvg"></table></div></div></div>
 
 </section>
 <section class="card"><h2 id="s6">最近 30 局</h2>
@@ -663,16 +662,15 @@ function renderEvents(){
 }
 function renderFun(){
   const rs=keepRegulars(byMode(base())), minN=+$("fMin").value;
-  const res=r=>r.win==="1"?"赢":"输";
-  const day=r=>(r.start||"").slice(0,10);
-  [["final_gold","fGoldAvg","fGoldMax","金币"],["final_potions","fPotAvg","fPotMax","瓶"]].forEach(([k,ida,idm,u])=>{
+  [["final_gold","fGoldAvg","fGoldMax","金币"],["final_potions","fPotAvg","","瓶"]].forEach(([k,ida,idm,u])=>{
     const ok=rs.filter(r=>r[k]!==""&&r[k]!=null);
     const avg=[...group(ok,r=>r.name)].filter(([p,s])=>s.length>=minN)
       .map(([p,s])=>{const a=s.reduce((x,r)=>x+ +r[k],0)/s.length, m=Math.max(...s.map(r=>+r[k]));return [p,a,s.length,m]})
       .sort((a,b)=>b[1]-a[1]).slice(0,5);
     table(ida,["#","玩家","平均剩"+(u==="瓶"?"药（瓶）":"钱"),"局数","最多一次"],avg.map(([p,a,n,m],i)=>[i+1,p,V(a,num(a,u==="瓶"?2:0)),V(n,n),V(m,m)]));
+    if(!idm)return;
     const top=[...ok].sort((a,b)=>+b[k]-+a[k]||(a.start<b.start?-1:1)).slice(0,5);
-    table(idm,["#","玩家","剩"+(u==="瓶"?"药（瓶）":"钱"),"职业","结果","层数","日期"],top.map((r,i)=>[i+1,r.name,V(+r[k],r[k]),r.character,res(r),V(+r.floors,r.floors),day(r)]));
+    table(idm,["#","玩家","剩"+(u==="瓶"?"药（瓶）":"钱"),"职业"],top.map((r,i)=>[i+1,r.name,V(+r[k],r[k]),r.character]));
   });
 }
 function renderCurses(){
