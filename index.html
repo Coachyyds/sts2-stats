@@ -669,7 +669,7 @@ function renderFun(){
     const avg=[...group(ok,r=>r.name)].filter(([p,s])=>s.length>=minN)
       .map(([p,s])=>{const a=s.reduce((x,r)=>x+ +r[k],0)/s.length, m=Math.max(...s.map(r=>+r[k]));return [p,a,s.length,m]})
       .sort((a,b)=>b[1]-a[1]).slice(0,5);
-    table(ida,["#","玩家",u==="丢"?"平均丢药（瓶）":"平均剩"+(u==="瓶"?"药（瓶）":"钱"),"局数","最多一次"],avg.map(([p,a,n,m],i)=>[i+1,p,V(a,num(a,u==="金币"?0:2)),V(n,n),V(m,m)]));
+    table(ida,["#","玩家",u==="丢"?"平均丢药（瓶）":"平均剩"+(u==="瓶"?"药（瓶）":"钱"),"局数"],avg.map(([p,a,n,m],i)=>[i+1,p,V(a,num(a,u==="金币"?0:2)),V(n,n)]));
     if(!idm)return;
     const top=[...ok].sort((a,b)=>+b[k]-+a[k]||(a.start<b.start?-1:1)).slice(0,5);
     table(idm,["#","玩家","剩"+(u==="瓶"?"药（瓶）":"钱"),"职业"],top.map((r,i)=>[i+1,r.name,V(+r[k],r[k]),r.character]));
